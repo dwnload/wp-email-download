@@ -130,7 +130,7 @@ class SubscriptionController extends RegisterPostRoute
 
         try {
             $chimp = new MailChimp($api_key);
-            $list_id = $this->api->decrypt($request->get_param(Mailchimp::LIST_ID));
+            $list_id = $this->api->decrypt((string)$request->get_param(Mailchimp::LIST_ID));
             // The file must have been rendered for this list (see Api::buildDataForFieldId()).
             if (!is_string($list_id) || !$this->api->isFileForList($request, $list_id)) {
                 return rest_ensure_response(
