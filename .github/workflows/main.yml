@@ -1,5 +1,10 @@
 name: CI Tests
 
+# Least privilege for the GITHUB_TOKEN (read-only; PR file lists are read by ci-setup).
+permissions:
+  contents: read
+  pull-requests: read
+
 on:
   pull_request:
 
@@ -18,11 +23,11 @@ jobs:
         php-version: [ "8.3", "8.4" ]
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup
         id: ci-setup
-        uses: thefrosty/ci-setup@main
+        uses: thefrosty/wp-utilities-dev/actions/ci-setup@main
         with:
           extensions: 'curl'
           extensions-cache-key: run-phpcs-${{ matrix.php-version }}

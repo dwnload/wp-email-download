@@ -16,13 +16,17 @@ use Symfony\Component\HttpFoundation\Request;
 use TheFrosty\WpUtilities\Api\Hash;
 use Throwable;
 use WP_REST_Request;
+use function apply_filters;
+use function filter_var;
 use function hash_equals;
 use function hash_hmac;
 use function is_string;
+use function max;
 use function strrpos;
 use function strtotime;
 use function substr;
 use function wp_salt;
+use const FILTER_VALIDATE_IP;
 
 /**
  * Class Api
@@ -159,21 +163,74 @@ final class Api
     }
 
     /**
-     * @param string $data
+     * Build the file field data. The list ID is included so a file token only works with the list it was
+     * rendered for: otherwise the `list_id` field of a form for a free list could be paired with the `file_id`
+     * field of a form for another list.
+     * @param string $data The attachment ID.
+     * @param string $list_id The Mailchimp list ID the form is for.
      * @return string
      */
-    public function buildDataForFieldId(string $data): string
+    public function buildDataForFieldId(string $data, string $list_id): string
     {
-        return sprintf('%s%s%s', $data, self::ENCRYPTION_DELIMITER, $this->getComputerId());
+        return sprintf(
+            '%1$s%2$s%3$s%2$s%4$s',
+            $data,
+            self::ENCRYPTION_DELIMITER,
+            $list_id,
+            $this->getComputerId()
+        );
     }
 
     /**
-     * Get the transient key.
+     * Does the request's file token belong to the list ID?
+     * @param WP_REST_Request $request
+     * @param string $list_id The decrypted list ID from the request.
+     * @return bool
+     */
+    public function isFileForList(WP_REST_Request $request, string $list_id): bool
+    {
+        $data = $this->decrypt((string)$request->get_param(SubscriptionController::DOWNLOAD_KEY));
+        if (!is_string($data) || $list_id === '') {
+            return false;
+        }
+
+        $parts = explode(self::ENCRYPTION_DELIMITER, $data);
+
+        return isset($parts[1]) && hash_equals($parts[1], $list_id);
+    }
+
+    /**
+     * Get the rate limit transient key.
+     * Keyed on the client IP only: the user agent is sent by the client, so including it (as the computer ID does)
+     * let anyone reset the limit by changing it on every request.
      * @return string
      */
     public function getTransientKey(): string
     {
-        return sprintf('email_download_%s', md5($this->getComputerId()));
+        return sprintf('email_download_%s', md5($this->getClientIp()));
+    }
+
+    /**
+     * Get the client IP used for rate limiting.
+     * `REMOTE_ADDR` can't be spoofed. Behind a reverse proxy or CDN, return the real client IP via the
+     * `email_download_client_ip` filter (only from a header your proxy sets).
+     * @return string
+     */
+    public function getClientIp(): string
+    {
+        $ip = Request::createFromGlobals()->server->get('REMOTE_ADDR', '');
+        $ip = apply_filters('email_download_client_ip', is_string($ip) ? $ip : '');
+
+        return is_string($ip) && filter_var($ip, FILTER_VALIDATE_IP) ? $ip : 'unknown';
+    }
+
+    /**
+     * Get the maximum form submissions allowed per client IP per hour.
+     * @return int
+     */
+    public function getMaxSubmissions(): int
+    {
+        return max(1, (int)apply_filters('email_download_max_submissions', self::MAX_SUBMISSIONS));
     }
 
     /**
