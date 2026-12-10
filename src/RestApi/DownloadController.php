@@ -50,7 +50,6 @@ class DownloadController extends RegisterGetRoute
     /**
      * Registers a REST API route.
      * @param WP_REST_Server $server
-     * @todo add permission_callback to $args param of registerRoute.
      */
     public function initializeRoute(WP_REST_Server $server): void
     {
@@ -59,6 +58,8 @@ class DownloadController extends RegisterGetRoute
             self::ROUTE_PREFIX . "(?P<" . self::ROUTE_REQUIRED_FIELD . ">\S+)",
             [$this, 'validateDownloadableFile'],
             [
+                // Public route: the encrypted, expiring token is the authorization.
+                self::ARG_PERMISSION_CALLBACK => '__return_true',
                 'args' => [
                     self::ROUTE_REQUIRED_FIELD => [
                         'required' => true,
@@ -84,7 +85,7 @@ class DownloadController extends RegisterGetRoute
      */
     public function validateDownloadableFile(WP_REST_Request $request): WP_Error|WP_REST_Response
     {
-        // Required parameters (though the 'data' field is required by the route.
+        // Required parameters (though the 'data' field is required by the route).
         if (empty($request->get_param(self::ROUTE_REQUIRED_FIELD))) {
             return rest_ensure_response(
                 new WP_Error(
