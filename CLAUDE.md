@@ -84,4 +84,4 @@ All routes under namespace `dwnload/v1`:
 - `composer.json` — PHP deps (MailChimp API 2.5.4, wp-settings-api ^3.11, wp-utilities ^3.8.6), PHPCS config, PHPUnit
 - `package.json` — `@wordpress/scripts ^32.4.0`, build/lint scripts
 - `.github/dependabot.yml` — Weekly composer/npm/github-actions updates on `develop`
-- `phpcs-ruleset.xml` — WordPress-Docs + WordPress.WP.I18n + PSR12 + Slevomat + PHPCompatibility rules
+- `phpcs-ruleset.xml` — the shared `TheFrostyCodingStandard` ([thefrosty/coding-standard](https://github.com/thefrosty/coding-standard): WordPress-Docs + WordPress.WP.I18n + PSR12 + Slevomat + PHPCompatibility rules) plus this project's files, versions and text domain
