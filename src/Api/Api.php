@@ -234,16 +234,6 @@ final class Api
     }
 
     /**
-     * Get the HMAC for a ciphertext.
-     * @param string $ciphertext
-     * @return string
-     */
-    private function getMac(string $ciphertext): string
-    {
-        return hash_hmac('sha256', $ciphertext, wp_salt('secure_auth') . 'email-download/token');
-    }
-
-    /**
      * @param string $email
      * @return bool
      */
@@ -274,5 +264,15 @@ final class Api
                 $wpdb->esc_like('_transient_timeout_dwnload/mailchimp_lists_') . '%'
             )
         );
+    }
+
+    /**
+     * Get the HMAC for a ciphertext.
+     * @param string $ciphertext
+     * @return string
+     */
+    private function getMac(string $ciphertext): string
+    {
+        return hash_hmac('sha256', $ciphertext, wp_salt('secure_auth') . 'email-download/token');
     }
 }

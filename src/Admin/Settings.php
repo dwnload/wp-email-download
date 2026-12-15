@@ -11,8 +11,8 @@ use Dwnload\WpSettingsApi\Api\SettingSection;
 use Dwnload\WpSettingsApi\Settings\FieldManager;
 use Dwnload\WpSettingsApi\Settings\SectionManager;
 use Dwnload\WpSettingsApi\WpSettingsApi;
-use Exception;
 use TheFrosty\WpUtilities\Plugin\AbstractHookProvider;
+use Throwable;
 use function __;
 use function add_action;
 use function esc_html;
@@ -101,7 +101,7 @@ class Settings extends AbstractHookProvider
             try {
                 $options = (new MailChimp($api_key))->getListsArray();
                 $options = array_merge(['0' => esc_html__('Select a list', 'email-download')], $options);
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
                 $field = new SettingField([]);
                 $field->setName(Mailchimp::SETTING_LIST_ID);
                 $field->setLabel(esc_html__('Error', 'email-download'));

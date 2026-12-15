@@ -8,8 +8,8 @@ use Dwnload\WpEmailDownload\Api\ApiFactory;
 use Dwnload\WpEmailDownload\Api\MailChimp;
 use Dwnload\WpEmailDownload\EmailDownload;
 use Dwnload\WpSettingsApi\Api\Options;
-use Exception;
 use TheFrosty\WpUtilities\RestApi\Http\RegisterPostRoute;
+use Throwable;
 use WP_Error;
 use WP_Http;
 use WP_REST_Request;
@@ -180,7 +180,7 @@ class SubscriptionController extends RegisterPostRoute
                 // @todo Make this an option from the settings page.
                 $data['message'] = 'It seems you\'re not subscribed.';
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             // Don't show visitors the raw exception (Mailchimp API errors can include account and list details).
             $data['message'] = 'Your submission could not be processed, please try again later.';
             /**
