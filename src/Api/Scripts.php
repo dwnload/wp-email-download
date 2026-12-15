@@ -26,8 +26,8 @@ use function wp_register_style;
 class Scripts implements WpHooksInterface
 {
 
-    const string SCRIPT_HANDLE = 'email-download';
-    const string OBJECT_NAME = 'emailDownload';
+    public const string SCRIPT_HANDLE = 'email-download';
+    public const string OBJECT_NAME = 'emailDownload';
 
     /**
      * Add class hooks
@@ -56,11 +56,8 @@ class Scripts implements WpHooksInterface
 
         // Localize our script data to each registered script (our shortcode & block).
         $handles = [self::SCRIPT_HANDLE];
-        $registry = WP_Block_Type_Registry::get_instance();
-        if (
-            $registry &&
-            $block = $registry->get_all_registered()[EmailDownloadBlock::NAME] ?? null
-        ) {
+        $block = WP_Block_Type_Registry::get_instance()?->get_all_registered()[EmailDownloadBlock::NAME] ?? null;
+        if ($block) {
             $handles = array_merge($handles, $block->view_script_handles);
         }
         foreach ($handles as $handle) {

@@ -7,8 +7,8 @@ namespace Dwnload\WpEmailDownload\RestApi;
 use Dwnload\WpEmailDownload\Api\Mailchimp;
 use Dwnload\WpEmailDownload\EmailDownload;
 use Dwnload\WpSettingsApi\Api\Options;
-use Exception;
 use TheFrosty\WpUtilities\RestApi\Http\RegisterGetRoute;
+use Throwable;
 use WP_Error;
 use WP_Http;
 use WP_REST_Response;
@@ -60,7 +60,7 @@ class MailchimpLists extends RegisterGetRoute
 
         try {
             $lists = (new MailChimp($api_key))->getListsJson();
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             return rest_ensure_response(
                 new WP_Error(
                     'get_lists_error',

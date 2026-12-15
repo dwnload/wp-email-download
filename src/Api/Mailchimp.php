@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Dwnload\WpEmailDownload\Api;
 
 use DrewM\MailChimp\MailChimp as BaseMailChimp;
-use Exception;
 use ReflectionClass;
+use Throwable;
 
 /**
  * Class Mailchimp
@@ -85,7 +85,7 @@ class Mailchimp extends BaseMailChimp
     {
         try {
             $reflection = new ReflectionClass(parent::class);
-        } catch (Exception) {
+        } catch (Throwable) {
             return [];
         }
         $api_key = $reflection->getProperty('api_key');
@@ -100,7 +100,7 @@ class Mailchimp extends BaseMailChimp
                 if (is_array($response) && $force === false) {
                     set_transient($transient, $response, DAY_IN_SECONDS);
                 }
-            } catch (Exception) {
+            } catch (Throwable) {
                 return [];
             }
         }

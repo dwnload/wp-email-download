@@ -8,9 +8,9 @@ use Dwnload\WpEmailDownload\Api\ApiFactory;
 use Dwnload\WpEmailDownload\Api\Mailchimp;
 use Dwnload\WpEmailDownload\Api\Scripts;
 use Dwnload\WpSettingsApi\Api\Options;
-use Exception;
 use TheFrosty\WpUtilities\Api\Shortcode\Handler\HandlerInterface;
 use TheFrosty\WpUtilities\Api\Shortcode\Handler\ShortcodeUiTrait;
+use Throwable;
 use WP_Error;
 use WP_Screen;
 use function add_action;
@@ -51,7 +51,7 @@ class Handler implements HandlerInterface
         add_action('plugins_loaded', function (): void {
             try {
                 $this->addActionRegisterShortcodeUi();
-            } catch (Exception) {
+            } catch (Throwable) {
                 add_action('current_screen', static function (WP_Screen $current_screen): void {
                     if ($current_screen->base !== 'post' && $current_screen->id !== 'post') {
                         return;
@@ -189,7 +189,7 @@ class Handler implements HandlerInterface
             try {
                 $options = (new MailChimp($api_key))->getListsArray(true);
                 return array_merge(['0' => esc_html__('Select a list', 'email-download')], $options);
-            } catch (Exception) {
+            } catch (Throwable) {
                 return $options;
             }
         }

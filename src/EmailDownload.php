@@ -32,35 +32,6 @@ class EmailDownload
     private static ?string $file = null;
 
     /**
-     * Initiate all class hookups.
-     */
-    public function hookup(): void
-    {
-        $settings = SettingsApiFactory::create([
-            'domain' => 'email-download',
-            'file' => dirname(__DIR__) . '/vendor/dwnload/wp-settings-api/src', // Path to WPSettingsApi file.
-            'menu-slug' => 'dwnload-email-download',
-            'menu-title' => 'Email Download', // Title found in menu.
-            'page-title' => 'Email Download Settings', // Title output at top of settings page.
-            'prefix' => 'dwnload_email_download',
-            'version' => self::getPluginData()['Version'],
-        ]);
-
-        $plugin = PluginFactory::create('dwnload-email-download', self::getFile());
-        $api = new Api();
-        $plugin
-            ->add(new Blocks\EmailDownload())
-            ->add(new RestApi\DownloadController($api))
-            ->add(new RestApi\MailchimpLists())
-            ->add(new RestApi\SubscriptionController($api))
-            ->add(new Scripts())
-            ->add(new Settings())
-            ->add(new ShortcodeRegistrar(new Shortcode('email_to_download', new Handler($api))))
-            ->add(new WpSettingsApi($settings))
-            ->initialize();
-    }
-
-    /**
      * Set the magic file.
      * @param string $file
      */
@@ -102,6 +73,35 @@ class EmailDownload
         $plugin_data = get_file_data(self::$file, $default_headers, 'plugin');
 
         return $plugin_data;
+    }
+
+    /**
+     * Initiate all class hookups.
+     */
+    public function hookup(): void
+    {
+        $settings = SettingsApiFactory::create([
+            'domain' => 'email-download',
+            'file' => dirname(__DIR__) . '/vendor/dwnload/wp-settings-api/src', // Path to WPSettingsApi file.
+            'menu-slug' => 'dwnload-email-download',
+            'menu-title' => 'Email Download', // Title found in menu.
+            'page-title' => 'Email Download Settings', // Title output at top of settings page.
+            'prefix' => 'dwnload_email_download',
+            'version' => self::getPluginData()['Version'],
+        ]);
+
+        $plugin = PluginFactory::create('dwnload-email-download', self::getFile());
+        $api = new Api();
+        $plugin
+            ->add(new Blocks\EmailDownload())
+            ->add(new RestApi\DownloadController($api))
+            ->add(new RestApi\MailchimpLists())
+            ->add(new RestApi\SubscriptionController($api))
+            ->add(new Scripts())
+            ->add(new Settings())
+            ->add(new ShortcodeRegistrar(new Shortcode('email_to_download', new Handler($api))))
+            ->add(new WpSettingsApi($settings))
+            ->initialize();
     }
 
     /**
