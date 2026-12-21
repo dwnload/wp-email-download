@@ -25,8 +25,11 @@ use function esc_html__;
 class Settings extends AbstractHookProvider
 {
 
-    protected const string SETTING_ID_S = 'email_download_%s';
-    protected const string MAILCHIMP_SETTING = 'mailchimp';
+    /**
+     * The settings section (and option name). Always pass it to `Options::getOption()`: without a section it returns
+     * the first setting with that name from any plugin that uses wp-settings-api.
+     */
+    public const string SECTION_MAILCHIMP = 'email_download_mailchimp';
 
     /**
      * Register our callback to the BB WP Settings API action hook
@@ -36,18 +39,27 @@ class Settings extends AbstractHookProvider
     public function addHooks(): void
     {
         add_action(WpSettingsApi::ACTION_PREFIX . 'init', [$this, 'init'], 10, 3);
-        add_action(WpSettingsApi::ACTION_PREFIX . 'after_sanitize_options', static function (array $options): void {
-            $api_key = Options::getOption(Mailchimp::SETTING_API_KEY);
-            if ($api_key !== $options[Mailchimp::SETTING_API_KEY]) {
-                global $wpdb;
-                $wpdb->query(
-                    $wpdb->prepare(
-                        "DELETE FROM $wpdb->options WHERE option_name LIKE %s",
-                        '%' . $wpdb->esc_like('dwnload/mailchimp_lists_') . '%',
-                    )
-                );
-            }
-        });
+        add_action('update_option_' . self::SECTION_MAILCHIMP, [$this, 'maybeDeleteListTransients'], 10, 2);
+    }
+
+    /**
+     * Delete the cached Mailchimp lists when the API key changes.
+     * @param mixed $old_value The section's settings before saving.
+     * @param mixed $value The section's saved settings.
+     */
+    public function maybeDeleteListTransients(mixed $old_value, mixed $value): void
+    {
+        if (($old_value[Mailchimp::SETTING_API_KEY] ?? '') === ($value[Mailchimp::SETTING_API_KEY] ?? '')) {
+            return;
+        }
+
+        global $wpdb;
+        $wpdb->query(
+            $wpdb->prepare(
+                "DELETE FROM $wpdb->options WHERE option_name LIKE %s",
+                '%' . $wpdb->esc_like('dwnload/mailchimp_lists_') . '%',
+            )
+        );
     }
 
     /**
@@ -69,7 +81,7 @@ class Settings extends AbstractHookProvider
          */
         $section_id = $section_manager->addSection(
             new SettingSection([
-                SettingSection::SECTION_ID => sprintf(self::SETTING_ID_S, self::MAILCHIMP_SETTING),
+                SettingSection::SECTION_ID => self::SECTION_MAILCHIMP,
                 SettingSection::SECTION_TITLE => 'MailChimp Settings',
             ])
         );
@@ -99,7 +111,7 @@ class Settings extends AbstractHookProvider
         $api_key = Options::getOption(Mailchimp::SETTING_API_KEY, $section_id);
         if (!empty($api_key)) {
             try {
-                $options = (new MailChimp($api_key))->getListsArray();
+                $options = new MailChimp($api_key)->getListsArray();
                 $options = array_merge(['0' => esc_html__('Select a list', 'email-download')], $options);
             } catch (Throwable $e) {
                 $field = new SettingField([]);

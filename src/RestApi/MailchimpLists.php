@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dwnload\WpEmailDownload\RestApi;
 
+use Dwnload\WpEmailDownload\Admin\Settings;
 use Dwnload\WpEmailDownload\Api\Mailchimp;
 use Dwnload\WpEmailDownload\EmailDownload;
 use Dwnload\WpSettingsApi\Api\Options;
@@ -47,7 +48,7 @@ class MailchimpLists extends RegisterGetRoute
      */
     public function getLists(): WP_REST_Response
     {
-        $api_key = Options::getOption(Mailchimp::SETTING_API_KEY);
+        $api_key = Options::getOption(Mailchimp::SETTING_API_KEY, Settings::SECTION_MAILCHIMP);
         if (empty($api_key)) {
             return rest_ensure_response(
                 new WP_Error(
@@ -59,7 +60,7 @@ class MailchimpLists extends RegisterGetRoute
         }
 
         try {
-            $lists = (new MailChimp($api_key))->getListsJson();
+            $lists = new MailChimp($api_key)->getListsJson();
         } catch (Throwable $e) {
             return rest_ensure_response(
                 new WP_Error(
