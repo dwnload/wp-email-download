@@ -29,7 +29,9 @@ if (PHP_VERSION_ID >= 80400) {
     }
 
     EmailDownload::setFile(__FILE__);
-    new EmailDownload()->hookup();
+    // This file must parse on older PHP so it can show the version notice: keep the parentheses.
+    // phpcs:ignore TheFrostyCodingStandard.PHP.ParenthesesAroundNew.Unnecessary
+    (new EmailDownload())->hookup();
 } else {
     require_once __DIR__ . '/src/includes/functions.php';
     if (defined('WP_CLI') && WP_CLI && class_exists('WP_CLI')) {
