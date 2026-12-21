@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Dwnload\WpEmailDownload\RestApi;
 
+use Dwnload\WpEmailDownload\Admin\Settings;
 use Dwnload\WpEmailDownload\Api\ApiFactory;
-use Dwnload\WpEmailDownload\Api\MailChimp;
+use Dwnload\WpEmailDownload\Api\Mailchimp;
 use Dwnload\WpEmailDownload\EmailDownload;
 use Dwnload\WpSettingsApi\Api\Options;
 use TheFrosty\WpUtilities\RestApi\Http\RegisterPostRoute;
@@ -107,7 +108,7 @@ class SubscriptionController extends RegisterPostRoute
         }
 
         // This is here for extra protection (not for users) Admins should have their keys set!
-        $api_key = Options::getOption(Mailchimp::SETTING_API_KEY);
+        $api_key = Options::getOption(Mailchimp::SETTING_API_KEY, Settings::SECTION_MAILCHIMP);
         if (empty($api_key)) {
             return rest_ensure_response(
                 new WP_Error(

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dwnload\WpEmailDownload\Shortcode;
 
+use Dwnload\WpEmailDownload\Admin\Settings;
 use Dwnload\WpEmailDownload\Api\ApiFactory;
 use Dwnload\WpEmailDownload\Api\Mailchimp;
 use Dwnload\WpEmailDownload\Api\Scripts;
@@ -182,12 +183,12 @@ class Handler implements HandlerInterface
      */
     protected function getMailchimpLists(): array
     {
-        $api_key = Options::getOption(Mailchimp::SETTING_API_KEY);
+        $api_key = Options::getOption(Mailchimp::SETTING_API_KEY, Settings::SECTION_MAILCHIMP);
         $options = ['0' => 'No Lists found.'];
 
         if (!empty($api_key)) {
             try {
-                $options = (new MailChimp($api_key))->getListsArray(true);
+                $options = new MailChimp($api_key)->getListsArray(true);
                 return array_merge(['0' => esc_html__('Select a list', 'email-download')], $options);
             } catch (Throwable) {
                 return $options;
