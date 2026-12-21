@@ -46,8 +46,9 @@ final class Api
 
     /**
      * Encrypt a string and append an HMAC, so the token can't be modified without the site's salt.
-     * The encryption alone (AES-256-CBC in wp-utilities <= 3.9.x) isn't authenticated: flipping bits in the IV or
-     * ciphertext changes the decrypted value (e.g. the attachment ID) without the key.
+     * wp-utilities 4 encrypts with AES-256-GCM, but still decrypts its older AES-256-CBC format, which isn't
+     * authenticated: without the HMAC, flipping bits in the IV or ciphertext changes the decrypted value (e.g. the
+     * attachment ID) without the key.
      * @param mixed $data The value to encrypt.
      * @param string|null $encryption_key Optional key.
      * @return string
