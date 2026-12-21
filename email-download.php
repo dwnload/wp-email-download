@@ -6,7 +6,7 @@
  * Version: 0.9
  * Requires at least: 6.7
  * Tested up to: 7.1
- * Requires PHP: 8.3
+ * Requires PHP: 8.4
  * Author:  Austin Passy
  * Author URI: https://austin.passy.co
  * Text Domain: email-download
@@ -20,7 +20,7 @@
 use Dwnload\WpEmailDownload\EmailDownload;
 use function Dwnload\WpEmailDownload\php_version_text;
 
-if (PHP_VERSION_ID >= 80300) {
+if (PHP_VERSION_ID >= 80400) {
     if (
         file_exists(__DIR__ . '/vendor/autoload.php') &&
         !defined('Dwnload\WpEmailDownload\PLUGIN_NAME')
