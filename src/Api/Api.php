@@ -240,7 +240,7 @@ final class Api
      */
     public function isValidEmail(string $email): bool
     {
-        return (new EmailValidator())
+        return new EmailValidator()
             ->isValid(
                 $email,
                 new MultipleValidationWithAnd([
