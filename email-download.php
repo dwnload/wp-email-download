@@ -7,7 +7,7 @@
  * Requires at least: 6.7
  * Tested up to: 7.1
  * Requires PHP: 8.4
- * Author:  Austin Passy
+ * Author: Austin Passy
  * Author URI: https://austin.passy.co
  * Text Domain: email-download
  * Domain Path: /languages
@@ -29,7 +29,7 @@ if (PHP_VERSION_ID >= 80400) {
     }
 
     EmailDownload::setFile(__FILE__);
-    (new EmailDownload())->hookup();
+    new EmailDownload()->hookup();
 } else {
     require_once __DIR__ . '/src/includes/functions.php';
     if (defined('WP_CLI') && WP_CLI && class_exists('WP_CLI')) {
