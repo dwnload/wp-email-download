@@ -6,8 +6,8 @@
  * Version: 0.9
  * Requires at least: 6.7
  * Tested up to: 7.1
- * Requires PHP: 8.3
- * Author:  Austin Passy
+ * Requires PHP: 8.4
+ * Author: Austin Passy
  * Author URI: https://austin.passy.co
  * Text Domain: email-download
  * Domain Path: /languages
@@ -20,7 +20,7 @@
 use Dwnload\WpEmailDownload\EmailDownload;
 use function Dwnload\WpEmailDownload\php_version_text;
 
-if (PHP_VERSION_ID >= 80300) {
+if (PHP_VERSION_ID >= 80400) {
     if (
         file_exists(__DIR__ . '/vendor/autoload.php') &&
         !defined('Dwnload\WpEmailDownload\PLUGIN_NAME')
@@ -29,6 +29,8 @@ if (PHP_VERSION_ID >= 80300) {
     }
 
     EmailDownload::setFile(__FILE__);
+    // This file must parse on older PHP so it can show the version notice: keep the parentheses.
+    // phpcs:ignore TheFrostyCodingStandard.PHP.ParenthesesAroundNew.Unnecessary
     (new EmailDownload())->hookup();
 } else {
     require_once __DIR__ . '/src/includes/functions.php';

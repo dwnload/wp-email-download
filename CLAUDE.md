@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Email Download** — A WordPress plugin that gates file downloads behind MailChimp email subscription verification. Users enter their email, the plugin checks if they're subscribed to a specified MailChimp list, and if so, grants access to the download.
 
-**Requirements:** PHP 8.3+, WordPress 6.7+, Node.js (for block building).
+**Requirements:** PHP 8.4+, WordPress 6.7+, Node.js (for block building).
 
 ## Key Commands
 
@@ -29,13 +29,13 @@ npm run packages-update       # Update @wordpress/scripts packages
 ```
 
 ### CI (GitHub Actions)
-- `composer phpcs` runs on PHP 8.3 and 8.4 in CI (`./.github/workflows/main.yml`)
+- `composer phpcs` runs on PHP 8.4 and 8.5 in CI (`./.github/workflows/main.yml`)
 - PHPCS output is reported in PRs via `cs2pr`
 
 ## Architecture
 
 ### Entry Point
-- **`email-download.php`** — Plugin header, version check (PHP 8.3+), autoloader boot
+- **`email-download.php`** — Plugin header, version check (PHP 8.4+), autoloader boot
 - **`src/EmailDownload.php`** — Bootstrap class. Calls `hookup()` which registers all components via `PluginFactory::create()` chain, then `initialize()`
 
 ### PHP Component Organization (`src/`)
@@ -81,7 +81,7 @@ All routes under namespace `dwnload/v1`:
 
 ### Configuration Files
 
-- `composer.json` — PHP deps (MailChimp API 2.5.4, wp-settings-api ^3.11, wp-utilities ^3.8.6), PHPCS config, PHPUnit
+- `composer.json` — PHP deps (MailChimp API 2.5.4, wp-settings-api ^4.3, wp-utilities ^4.0), PHPCS config, PHPUnit
 - `package.json` — `@wordpress/scripts ^32.4.0`, build/lint scripts
 - `.github/dependabot.yml` — Weekly composer/npm/github-actions updates on `develop`
 - `phpcs-ruleset.xml` — the shared `TheFrostyCodingStandard` ([thefrosty/coding-standard](https://github.com/thefrosty/coding-standard): WordPress-Docs + WordPress.WP.I18n + PSR12 + Slevomat + PHPCompatibility rules) plus this project's files, versions and text domain

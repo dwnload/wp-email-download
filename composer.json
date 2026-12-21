@@ -20,7 +20,7 @@
     },
     "optimize-autoloader": true,
     "platform": {
-      "php": "8.3"
+      "php": "8.4.1"
     },
     "preferred-install": "dist",
     "sort-packages": true
@@ -32,13 +32,13 @@
     }
   ],
   "require": {
-    "php": "~8.3",
+    "php": "^8.4",
     "ext-json": "*",
     "ext-openssl": "*",
-    "dwnload/wp-settings-api": "^3.11",
+    "dwnload/wp-settings-api": "^4.3",
     "egulias/email-validator": "~4.0",
     "thefrosty/mailchimp-api": "^3.0",
-    "thefrosty/wp-utilities": "^3.8.6"
+    "thefrosty/wp-utilities": "^4.0"
   },
   "require-dev": {
     "ext-simplexml": "*",
