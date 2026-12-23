@@ -44,9 +44,9 @@ class MailchimpLists extends RegisterGetRoute
 
     /**
      * Get Mailchimp lists.
-     * @return WP_REST_Response
+     * @return WP_Error|WP_REST_Response
      */
-    public function getLists(): WP_REST_Response
+    public function getLists(): WP_Error|WP_REST_Response
     {
         $api_key = Options::getOption(Mailchimp::SETTING_API_KEY, Settings::SECTION_MAILCHIMP);
         if (empty($api_key)) {

@@ -10,16 +10,17 @@ use Dwnload\WpEmailDownload\EmailDownload;
 use TheFrosty\WpUtilities\RestApi\Http\RegisterGetRoute;
 use WP_Error;
 use WP_Http;
+use WP_HTTP_Response;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
 use function absint;
+use function add_filter;
 use function apply_filters;
 use function basename;
 use function count;
 use function esc_attr;
 use function explode;
-use function file_get_contents;
 use function filesize;
 use function get_attached_file;
 use function get_post_mime_type;
@@ -30,6 +31,9 @@ use function is_readable;
 use function is_ssl;
 use function is_string;
 use function nocache_headers;
+use function ob_end_clean;
+use function ob_get_level;
+use function readfile;
 use function rest_ensure_response;
 use function sanitize_file_name;
 use function time;
@@ -140,10 +144,45 @@ class DownloadController extends RegisterGetRoute
             );
         }
 
-        return new WP_REST_Response(
-            file_get_contents($file_path),
-            WP_Http::OK,
-            $this->getDownloadHeaders($file_path, $file_id)
+        $response = new WP_REST_Response(null, WP_Http::OK, $this->getDownloadHeaders($file_path, $file_id));
+        $this->serveFile($response, $file_path);
+
+        return $response;
+    }
+
+    /**
+     * Send the file's bytes as the body of this response.
+     * The REST server would otherwise JSON encode them, which changes text files and fails for binary ones.
+     * @param WP_REST_Response $response
+     * @param string $file_path
+     */
+    private function serveFile(WP_REST_Response $response, string $file_path): void
+    {
+        add_filter(
+            'rest_pre_serve_request',
+            static function (
+                mixed $served,
+                WP_HTTP_Response $result,
+                WP_REST_Request $request
+            ) use (
+                $response,
+                $file_path
+            ): bool {
+                if ($served || $result !== $response) {
+                    return (bool)$served;
+                }
+
+                if ($request->get_method() !== 'HEAD') {
+                    while (ob_get_level() > 0) {
+                        ob_end_clean();
+                    }
+                    readfile($file_path);
+                }
+
+                return true;
+            },
+            10,
+            3
         );
     }
 
