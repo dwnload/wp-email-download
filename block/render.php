@@ -14,13 +14,13 @@ $api ??= new Api();
 $list_id = isset($attributes['listId']) ? esc_attr($attributes['listId']) : '';
 $list_name = isset($attributes['listName']) ? esc_html($attributes['listName']) : '';
 $attachment_id = isset($attributes['attachmentId']) ? absint($attributes['attachmentId']) : 0;
-$attachment_url = isset($attributes['attachmentUrl']) ? esc_url($attributes['attachmentUrl']) : '';
 
 // Don't render if required attributes are missing.
 if (empty($list_id) || empty($attachment_id)) {
     return;
 }
 
+$field_id = wp_unique_id('EmailDownload__field-email-');
 $wrapper_attributes = get_block_wrapper_attributes([
     'class' => 'EmailDownload__wrapper clearfix mailchimp-subscription-block',
 ]);
@@ -32,22 +32,23 @@ echo $wrapper_attributes; ?>>
 
         <div class="EmailDownload__inner">
 
-            <div class="EmailDownload__notice" style="display: none"></div>
+            <div class="EmailDownload__notice" role="status" aria-live="polite" style="display: none"></div>
 
             <form class="EmailDownload__form"
                   action="" method="post" autocomplete="off">
 
                 <div class="EmailDownload__group">
-                    <input name="email" class="EmailDownload__input" id="EmailDownload__field-email"
+                    <input name="email" class="EmailDownload__input" id="<?php echo esc_attr($field_id); ?>"
                            onfocus="if ( this.placeholder === 'Email Address') { this.placeholder = ''; }"
                            onblur="if ( this.placeholder === '' ) { this.placeholder = 'Email Address'; }"
                            onkeyup="this.setAttribute('value', this.value);"
                            type="email"
+                           autocomplete="email"
                            placeholder="Email Address"
                            value=""
                            required
                            data-1p-ignore>
-                    <label for="EmailDownload__field-email" class="EmailDownload__label">Email address</label>
+                    <label for="<?php echo esc_attr($field_id); ?>" class="EmailDownload__label">Email address</label>
                     <div class="EmailDownload__description">
                         <?php
                         printf(

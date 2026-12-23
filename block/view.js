@@ -10,8 +10,8 @@ document.addEventListener('DOMContentLoaded', function () {
       const listIdInput = form.querySelector('input[name="list_id"]')
       const fileIdInput = form.querySelector('input[name="file_id"]')
       const submitButton = form.querySelector('button.EmailDownload__button')
-      const notice = document.querySelector('.EmailDownload__notice')
-      const nonce = document.querySelector('input[name="_wpnonce"]')
+      const notice = form.closest('.EmailDownload__inner').querySelector('.EmailDownload__notice')
+      const nonce = form.querySelector('input[name="_wpnonce"]')
 
       // Clear previous messages.
       if (notice.childNodes.length > 0) {
@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       // Send AJAX REST request.
-      fetch(emailDownload.root + emailDownload.namespace + emailDownload.route + email, {
+      fetch(emailDownload.root + emailDownload.namespace + emailDownload.route + encodeURIComponent(email), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -94,11 +94,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const element = document.createElement('p')
     element.className = 'form-message ' + type
     element.textContent = message
-    element.setAttribute('role', type === 'error' ? 'alert' : 'status')
-    element.setAttribute('aria-live', 'polite')
 
-    notice.appendChild(element)
+    // Visible first: a live region that is still hidden isn't announced.
     notice.style.display = 'block'
+    notice.appendChild(element)
 
     // Remove message after 5 seconds for success
     if (type === 'success') {

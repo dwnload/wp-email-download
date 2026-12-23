@@ -3,15 +3,21 @@
   'use strict'
 
   $(document).ready(function () {
-    const $notice = $('.EmailDownload__notice > p')
     $('form.EmailDownload__form').on('submit', function (e) {
       e.preventDefault()
       const $this = $(this)
       const $button = $this.find('button')
+      const $notice = $this.closest('.EmailDownload__wrapper').find('.EmailDownload__notice > p')
+      const email = encodeURIComponent($this.find('input.EmailDownload__input').val())
+      const showMessage = function (text) {
+        $notice.parent().show()
+        $notice.text(text)
+        $button.attr('disabled', false)
+      }
 
       $.ajax({
         method: 'POST',
-        url: emailDownload.root + emailDownload.namespace + emailDownload.route + $('input.EmailDownload__input').val(),
+        url: emailDownload.root + emailDownload.namespace + emailDownload.route + email,
         data: $(this).serialize(),
         beforeSend: function (xhr) {
           xhr.setRequestHeader('X-WP-Nonce', emailDownload.nonce)
@@ -19,15 +25,15 @@
         },
         success: function (response) {
           if (typeof response.success !== 'undefined' && response.success) {
-            $this.parent().slideUp().remove()
+            showMessage(emailDownload.success)
+            $this.slideUp()
             document.location = response.url
+            return
           }
-          const text = typeof response.message !== 'undefined' ? response.message : emailDownload.failure
-          $notice.text(text).parent().show()
-          $button.attr('disabled', false)
+          showMessage(response.message || emailDownload.failure)
         },
-        fail: function () {
-          alert('Unknown Error')
+        error: function (xhr) {
+          showMessage((xhr.responseJSON && xhr.responseJSON.message) || emailDownload.failure)
         }
       })
     })
