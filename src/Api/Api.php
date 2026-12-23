@@ -25,6 +25,7 @@ use function max;
 use function strrpos;
 use function strtotime;
 use function substr;
+use function TheFrosty\WpUtilities\getIpAddress;
 use function wp_salt;
 use const FILTER_VALIDATE_IP;
 
@@ -213,14 +214,13 @@ final class Api
 
     /**
      * Get the client IP used for rate limiting.
-     * `REMOTE_ADDR` can't be spoofed. Behind a reverse proxy or CDN, return the real client IP via the
-     * `email_download_client_ip` filter (only from a header your proxy sets).
+     * Forwarded headers are only read from Cloudflare or a proxy listed in the
+     * `thefrosty/wp_utilities/trusted_proxies` filter. Use the `email_download_client_ip` filter to override it.
      * @return string
      */
     public function getClientIp(): string
     {
-        $ip = Request::createFromGlobals()->server->get('REMOTE_ADDR', '');
-        $ip = apply_filters('email_download_client_ip', is_string($ip) ? $ip : '');
+        $ip = apply_filters('email_download_client_ip', getIpAddress() ?? '');
 
         return is_string($ip) && filter_var($ip, FILTER_VALIDATE_IP) ? $ip : 'unknown';
     }
