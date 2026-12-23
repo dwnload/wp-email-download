@@ -13,28 +13,30 @@ if (!($this instanceof Handler)) {
 
 // phpcs:disable Generic.WhiteSpace.ScopeIndent.Incorrect
 $api ??= new Api();
+$field_id = wp_unique_id('EmailDownload__field-email-');
 ?>
 <div class="EmailDownload__wrapper clearfix">
     <section>
 
         <div class="EmailDownload__inner">
 
-            <div class="EmailDownload__notice" style="display: none"><p></p></div>
+            <div class="EmailDownload__notice" role="status" aria-live="polite" style="display: none"><p></p></div>
 
             <form class="EmailDownload__form"
                   action="" method="post" autocomplete="off">
 
                 <div class="EmailDownload__group">
-                    <input name="email" class="EmailDownload__input" id="EmailDownload__field-email"
+                    <input name="email" class="EmailDownload__input" id="<?php echo esc_attr($field_id); ?>"
                            onfocus="if ( this.placeholder === 'Email Address') { this.placeholder = ''; }"
                            onblur="if ( this.placeholder === '' ) { this.placeholder = 'Email Address'; }"
                            onkeyup="this.setAttribute('value', this.value);"
                            type="email"
+                           autocomplete="email"
                            placeholder="Email Address"
                            value=""
                            required
                            data-1p-ignore>
-                    <label for="EmailDownload__field-email" class="EmailDownload__label">Enter your email
+                    <label for="<?php echo esc_attr($field_id); ?>" class="EmailDownload__label">Enter your email
                         address</label>
                     <div class="EmailDownload__description">Enter the email address you used to signup for my mailing
                         list.
